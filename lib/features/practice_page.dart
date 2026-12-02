@@ -1,6 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/intervention.dart';
 import '../core/model.dart';
 import '../data/study_store.dart';
 import 'app.dart';
@@ -21,6 +21,13 @@ class _PracticePageState extends State<PracticePage> {
   int? _choice;
   double _confidence = 0.7;
   Attempt? _last;
+  final _keys = FocusNode(debugLabel: 'practice keys');
+
+  @override
+  void dispose() {
+    _keys.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,86 +47,132 @@ class _PracticePageState extends State<PracticePage> {
       orElse: () => store.items.first,
     );
 
-    return PageFrame(
-      title: 'Practice',
-      children: [
-        SampleNote(next.missing, what: 'Chosen by a sample rule'),
-        Text(
-          concept.title,
-          style: text.labelLarge?.copyWith(color: Palette.meta),
-        ),
-        const SizedBox(height: 4),
-        Text(item.prompt, style: text.titleLarge),
-        const SizedBox(height: 16),
-        for (final (i, choice) in item.choices.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ChoiceChip(
-              label: SizedBox(width: double.infinity, child: Text(choice)),
-              selected: _choice == i,
-              onSelected: _last == null
-                  ? (_) => setState(() => _choice = i)
-                  : null,
-              showCheckmark: false,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+    void submit() {
+      if (_last == null && _choice != null) {
+        store.answer(item, _choice!, _confidence);
+        setState(() => _last = store.attempts.last);
+      } else if (_last != null) {
+        setState(() {
+          _last = null;
+          _choice = null;
+        });
+      }
+    }
+
+    const digits = [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+    ];
+    // While this tab is the visible one and nothing in it has focus, take focus so the keys work.
+    if (TickerMode.valuesOf(context).enabled && !_keys.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_keys.hasFocus) _keys.requestFocus();
+      });
+    }
+    // Keys: 1 to 4 pick an answer, Enter answers or moves to the next question.
+    return CallbackShortcuts(
+      bindings: {
+        for (final (i, key) in digits.indexed)
+          if (i < item.choices.length)
+            SingleActivator(key): () {
+              if (_last == null) setState(() => _choice = i);
+            },
+        const SingleActivator(LogicalKeyboardKey.enter): submit,
+      },
+      child: Focus(
+        focusNode: _keys,
+        child: PageFrame(
+          title: 'Practice',
+          children: [
+            SampleNote(next.missing, what: 'Question picked by a sample rule'),
+            Text(
+              concept.title,
+              style: text.labelLarge?.copyWith(color: Palette.meta),
             ),
-          ),
-        const SizedBox(height: 12),
-        Text(
-          'How sure are you? ${(_confidence * 100).round()}%',
-          style: text.bodyMedium,
-        ),
-        Slider(
-          value: _confidence,
-          min: 0.5,
-          max: 1,
-          divisions: 10,
-          label: '${(_confidence * 100).round()}%',
-          onChanged: _last == null
-              ? (v) => setState(() => _confidence = v)
-              : null,
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            const SizedBox(height: 4),
+            Text(item.prompt, style: text.titleLarge),
+            // Keys are for keyboards: the hint shows only where the layout is wide.
+            if (MediaQuery.sizeOf(context).width >= 720) ...[
+              const SizedBox(height: 4),
               Text(
-                '50%: a guess',
-                style: text.bodySmall?.copyWith(color: Palette.meta),
-              ),
-              Text(
-                '100%: certain',
+                'Keys: 1 to 4 choose, Enter answers.',
                 style: text.bodySmall?.copyWith(color: Palette.meta),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (_last == null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton(
-              onPressed: _choice == null
-                  ? null
-                  : () {
-                      store.answer(item, _choice!, _confidence);
-                      setState(() => _last = store.attempts.last);
-                    },
-              child: const Text('Answer'),
+            const SizedBox(height: 16),
+            for (final (i, choice) in item.choices.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _Option(
+                  label: choice,
+                  chosen: _choice == i,
+                  verdict: _last == null
+                      ? null
+                      : i == item.answer
+                      ? true
+                      : _choice == i
+                      ? false
+                      : null,
+                  onTap: _last == null
+                      ? () => setState(() => _choice = i)
+                      : null,
+                ),
+              ),
+            const SizedBox(height: 12),
+            Text(
+              'How sure are you? ${(_confidence * 100).round()}%',
+              style: text.bodyMedium,
             ),
-          )
-        else
-          _Feedback(
-            store: store,
-            item: item,
-            attempt: _last!,
-            onNext: () => setState(() {
-              _last = null;
-              _choice = null;
-            }),
-          ),
-      ],
+            Slider(
+              value: _confidence,
+              min: 0.5,
+              max: 1,
+              divisions: 10,
+              label: '${(_confidence * 100).round()}%',
+              onChanged: _last == null
+                  ? (v) => setState(() => _confidence = v)
+                  : null,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '50%: a guess',
+                    style: text.bodySmall?.copyWith(color: Palette.meta),
+                  ),
+                  Text(
+                    '100%: certain',
+                    style: text.bodySmall?.copyWith(color: Palette.meta),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_last == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  onPressed: _choice == null ? null : submit,
+                  child: const Text('Answer'),
+                ),
+              )
+            else
+              _Feedback(
+                store: store,
+                item: item,
+                attempt: _last!,
+                onNext: () => setState(() {
+                  _last = null;
+                  _choice = null;
+                }),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -142,14 +195,13 @@ class _Feedback extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final passage = store.passage(item.passageId);
     final why = attempt.correct ? null : store.explain(item.conceptId);
-    final card = fallback(store.dag.concept(item.conceptId)!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           attempt.correct
               ? 'Right.'
-              : 'Not quite: ${item.choices[item.answer]}',
+              : 'Not quite. The answer is “${item.choices[item.answer]}”.',
           style: text.titleMedium?.copyWith(
             color: attempt.correct ? Palette.right : Palette.owed,
           ),
@@ -182,14 +234,82 @@ class _Feedback extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        if (card is ConfidenceProbe)
-          Text(
-            card.question,
-            style: text.bodyMedium?.copyWith(color: Palette.meta),
-          ),
-        const SizedBox(height: 12),
         OutlinedButton(onPressed: onNext, child: const Text('Next question')),
       ],
+    );
+  }
+}
+
+/// One answer, as a card. Chosen: an ink frame and a filled dot. After answering, the right answer is marked
+/// green with a check and a wrong pick amber with a cross; every option stays readable.
+class _Option extends StatelessWidget {
+  const _Option({
+    required this.label,
+    required this.chosen,
+    required this.verdict,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool chosen;
+  final bool? verdict; // true: the right answer; false: the reader's wrong pick; null: neither, or not answered
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = switch (verdict) {
+      true => Palette.right,
+      false => Palette.owed,
+      null => chosen ? Palette.ink : Palette.rule,
+    };
+    final icon = switch (verdict) {
+      true => Icons.check,
+      false => Icons.close,
+      null =>
+        chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+    };
+    return Semantics(
+      selected: chosen,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: Palette.sheet,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            color: colour,
+            width: chosen || verdict != null ? 2 : 1,
+          ),
+          borderRadius: const BorderRadius.all(Radius.circular(2)),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: verdict == null && !chosen ? Palette.meta : colour,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: chosen || verdict == true
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

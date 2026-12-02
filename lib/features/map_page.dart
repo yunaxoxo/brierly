@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/model.dart';
@@ -241,34 +243,72 @@ class _Edges extends CustomPainter {
     final line = Paint()
       ..color = Palette.meta.withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke;
+    final lanes = <int, int>{
+      -1: 0,
+      1: 0,
+    }; // edges already routed down each side
     for (final e in edges) {
       final a = positions[e.prerequisite];
       final b = positions[e.dependent];
       if (a == null || b == null) continue;
       line.strokeWidth = 1 + 2 * e.strength;
-      final from = a + const Offset(_nodeW / 2, _nodeH);
-      final to = b + const Offset(_nodeW / 2, -2);
       final span = ((b.dy - a.dy) / (_nodeH + _rowGap)).round();
-      // An edge that skips rows bows out to the side, so it never runs behind the nodes it passes.
-      // A cubic reaches 3/4 of its control offset: clear half a node plus a margin, more for longer skips.
-      final side = span <= 1
-          ? 0.0
-          : (span.isEven ? 1 : -1) * ((_nodeW / 2 + 16) / 0.75 + 12.0 * span);
-      final third = (to.dy - from.dy) / 3;
+      if (span <= 1) {
+        final from = a + const Offset(_nodeW / 2, _nodeH);
+        final to = b + const Offset(_nodeW / 2, -2);
+        final third = (to.dy - from.dy) / 3;
+        canvas.drawPath(
+          Path()
+            ..moveTo(from.dx, from.dy)
+            ..cubicTo(
+              from.dx,
+              from.dy + third,
+              to.dx,
+              to.dy - third,
+              to.dx,
+              to.dy,
+            ),
+          line,
+        );
+        _arrow(canvas, to, const Offset(0, 1), line);
+        continue;
+      }
+      // An edge that skips rows leaves by a side, runs down a lane outside every node it passes and enters the
+      // dependent from the same side, so it never crosses a node.
+      final sign = a.dx < b.dx
+          ? -1
+          : a.dx > b.dx
+          ? 1
+          : (lanes[-1]! <= lanes[1]! ? -1 : 1);
+      final between = positions.values.where(
+        (q) => q.dy >= a.dy && q.dy <= b.dy,
+      );
+      final edge = sign < 0
+          ? between.map((q) => q.dx).reduce(min)
+          : between.map((q) => q.dx + _nodeW).reduce(max);
+      // Near the canvas edge, lanes pack tighter so they stay on screen.
+      final tight = sign < 0 && edge < 60;
+      final laneX =
+          edge +
+          sign * (tight ? 9.0 + 7 * lanes[sign]! : 18.0 + 14 * lanes[sign]!);
+      lanes[sign] = lanes[sign]! + 1;
+      final from = Offset(sign < 0 ? a.dx : a.dx + _nodeW, a.dy + _nodeH / 2);
+      final to = Offset(
+        sign < 0 ? b.dx - 2 : b.dx + _nodeW + 2,
+        b.dy + _nodeH / 2,
+      );
+      const r = 10.0;
       canvas.drawPath(
         Path()
           ..moveTo(from.dx, from.dy)
-          ..cubicTo(
-            from.dx + side,
-            from.dy + third,
-            to.dx + side,
-            to.dy - third,
-            to.dx,
-            to.dy,
-          ),
+          ..lineTo(laneX - sign * r, from.dy)
+          ..quadraticBezierTo(laneX, from.dy, laneX, from.dy + r)
+          ..lineTo(laneX, to.dy - r)
+          ..quadraticBezierTo(laneX, to.dy, laneX - sign * r, to.dy)
+          ..lineTo(to.dx, to.dy),
         line,
       );
-      _arrow(canvas, to, const Offset(0, 1), line);
+      _arrow(canvas, to, Offset(-sign.toDouble(), 0), line);
     }
   }
 
@@ -428,7 +468,7 @@ class _Suggestions extends StatelessWidget {
         const SizedBox(height: 24),
         Text('Suggested from the order of your notes', style: text.titleSmall),
         const SizedBox(height: 4),
-        SampleNote(s.missing, what: 'Suggestions appear'),
+        SampleNote(s.missing, what: 'No suggestions yet'),
         if (s.missing == null && s.value.isEmpty)
           Text('Nothing new to suggest.', style: text.bodyMedium),
         for (final e in s.value)

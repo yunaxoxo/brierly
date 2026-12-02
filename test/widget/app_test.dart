@@ -19,7 +19,7 @@ void main() {
     await tester.tap(find.text('Map'));
     await tester.pumpAndSettle();
     expect(find.text('Stack frames'), findsOneWidget);
-    expect(find.textContaining('is not built yet'), findsWidgets);
+    expect(find.textContaining('Sample'), findsWidgets);
 
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();

@@ -36,19 +36,23 @@ class _Painter extends CustomPainter {
     const pad = 32.0;
     final w = size.width - pad - 8;
     final h = size.height - pad - 8;
-    Offset at(double x, double y) => Offset(pad + x * w, 8 + (1 - y) * h);
+    // Confidence is asked from 50% (a guess) to 100%, so the x axis starts at 50%.
+    Offset at(double x, double y) =>
+        Offset(pad + (x - 0.5) / 0.5 * w, 8 + (1 - y) * h);
 
     final rule = Paint()..color = Palette.rule;
     for (final v in [0.0, 0.5, 1.0]) {
-      canvas.drawLine(at(0, v), at(1, v), rule);
-      _label(canvas, '${(v * 100).round()}%', at(0, v) - const Offset(30, 7));
+      canvas.drawLine(at(0.5, v), at(1, v), rule);
+      _label(canvas, '${(v * 100).round()}%', at(0.5, v) - const Offset(30, 7));
+    }
+    for (final v in [0.5, 0.75, 1.0]) {
       _label(canvas, '${(v * 100).round()}%', at(v, 0) + const Offset(-10, 6));
     }
     final diagonal = Paint()
       ..color = Palette.meta
       ..strokeWidth = 1;
-    for (var t = 0.0; t < 1; t += 0.04) {
-      canvas.drawLine(at(t, t), at(t + 0.02, t + 0.02), diagonal);
+    for (var t = 0.5; t < 1; t += 0.02) {
+      canvas.drawLine(at(t, t), at(t + 0.01, t + 0.01), diagonal);
     }
     final most = bins.fold<int>(1, (m, b) => math.max(m, b.count));
     for (final b in bins) {

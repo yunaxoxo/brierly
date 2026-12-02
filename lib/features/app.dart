@@ -61,21 +61,11 @@ class _ShellState extends State<Shell> {
       return Scaffold(
         body: Row(
           children: [
-            NavigationRail(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              labelType: NavigationRailLabelType.all,
-              backgroundColor: Palette.paper,
-              destinations: [
-                for (final (icon, selected, label) in _destinations)
-                  NavigationRailDestination(
-                    icon: Icon(icon),
-                    selectedIcon: Icon(selected),
-                    label: Text(label),
-                  ),
-              ],
+            _Tabs(
+              index: _index,
+              onSelect: (i) => setState(() => _index = i),
+              destinations: _destinations,
             ),
-            const VerticalDivider(width: 1),
             Expanded(child: body),
           ],
         ),
@@ -115,33 +105,122 @@ class PageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 880),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: Theme.of(context).textTheme.headlineSmall,
+    return CustomPaint(
+      painter: const RuledPaper(),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 880),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: Theme.of(context).textTheme.displaySmall
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
                         ),
-                      ),
-                      ?action,
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  ...children,
-                ],
+                        ?action,
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    ...children,
+                  ],
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The notebook's divider tabs: the open page's tab joins the sheet; the others sit behind it.
+class _Tabs extends StatelessWidget {
+  const _Tabs({
+    required this.index,
+    required this.onSelect,
+    required this.destinations,
+  });
+
+  final int index;
+  final ValueChanged<int> onSelect;
+  final List<(IconData, IconData, String)> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: 176,
+      color: Palette.rule,
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 12, 24),
+            child: Text(
+              'scry',
+              style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
+          for (final (i, (icon, selected, label)) in destinations.indexed)
+            Semantics(
+              selected: i == index,
+              button: true,
+              // A divider tab: it sticks out from the page's edge; the open one is the page's own paper.
+              child: Padding(
+                padding: EdgeInsets.only(left: i == index ? 8 : 16, bottom: 6),
+                child: Material(
+                  color: i == index ? Palette.paper : Palette.raised,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.horizontal(
+                      left: Radius.circular(8),
+                    ),
+                  ),
+                  child: InkWell(
+                    onTap: () => onSelect(i),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Row(
+                          children: [
+                            Icon(
+                              i == index ? selected : icon,
+                              size: 20,
+                              color: i == index ? Palette.ink : Palette.meta,
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(
+                                label,
+                                style: text.labelLarge?.copyWith(
+                                  color: i == index
+                                      ? Palette.ink
+                                      : Palette.meta,
+                                  fontWeight: i == index
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
-/// scry's look: a study desk. Warm paper, ink, one blue for what is known and one amber for what is owed.
+/// scry's look: a study notebook. Ruled paper with a margin line, index cards, divider tabs; ink, one blue for
+/// what is known and one amber for what is owed.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,38 @@ abstract final class Palette {
   static const owed = Color(0xFFA6561A); // knowledge debt, 5.2:1 on paper
   static const raised = Color(0xFFEFEAE0); // selected nav item, selected answer
   static const right = Color(0xFF2F6B3A);
+  static const ruling = Color(
+    0xFFDCE3EC,
+  ); // the paper's ruled lines: decoration only
+  static const margin = Color(0xFFE8B4AE); // the margin line: decoration only
+}
+
+/// Notebook paper: a ruled line every [pitch] logical pixels and a margin line [marginX] from the left.
+class RuledPaper extends CustomPainter {
+  const RuledPaper({this.pitch = 28, this.marginX = 56});
+
+  final double pitch;
+  final double marginX;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rule = Paint()
+      ..color = Palette.ruling
+      ..strokeWidth = 1;
+    for (var y = pitch * 3; y < size.height; y += pitch) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rule);
+    }
+    if (size.width >= 600) {
+      final m = Paint()
+        ..color = Palette.margin
+        ..strokeWidth = 1.5;
+      canvas.drawLine(Offset(marginX, 0), Offset(marginX, size.height), m);
+    }
+  }
+
+  @override
+  bool shouldRepaint(RuledPaper old) =>
+      old.pitch != pitch || old.marginX != marginX;
 }
 
 /// Mastery as a fill between [Palette.unknown] and [Palette.known].
@@ -36,20 +69,17 @@ ThemeData scryTheme() {
     secondary: Palette.owed,
     outlineVariant: Palette.rule,
   );
-  final base = ThemeData(colorScheme: scheme).textTheme;
-  // Literata, a serif made for long reading, for headings: scry is about reading your own notes.
-  TextStyle? serif(TextStyle? s) =>
-      s?.copyWith(fontFamily: 'Literata', color: Palette.ink);
+  // Literata, a serif made for long reading, throughout: scry is about reading your own notes.
+  final base = ThemeData(colorScheme: scheme).textTheme.apply(
+    fontFamily: 'Literata',
+    bodyColor: Palette.ink,
+    displayColor: Palette.ink,
+  );
   return ThemeData(
     colorScheme: scheme,
-    textTheme: base.copyWith(
-      displaySmall: serif(base.displaySmall),
-      headlineMedium: serif(base.headlineMedium),
-      headlineSmall: serif(base.headlineSmall),
-      titleLarge: serif(base.titleLarge),
-      titleMedium: serif(base.titleMedium),
-      titleSmall: serif(base.titleSmall),
-    ),
+    fontFamily: 'Literata',
+    textTheme: base,
+    focusColor: Palette.known.withValues(alpha: 0.16),
     scaffoldBackgroundColor: Palette.paper,
     dividerColor: Palette.rule,
     navigationRailTheme: const NavigationRailThemeData(
@@ -59,13 +89,16 @@ ThemeData scryTheme() {
     ),
     navigationBarTheme: const NavigationBarThemeData(
       indicatorColor: Palette.raised,
+      indicatorShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(2)),
+      ),
     ),
     chipTheme: const ChipThemeData(
       backgroundColor: Palette.sheet,
       selectedColor: Palette.raised,
       side: BorderSide(color: Palette.rule),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
+        borderRadius: BorderRadius.all(Radius.circular(2)),
       ),
     ),
     appBarTheme: const AppBarTheme(
@@ -73,13 +106,33 @@ ThemeData scryTheme() {
       foregroundColor: Palette.ink,
       elevation: 0,
     ),
+    filledButtonTheme: const FilledButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(64, 44)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(2)),
+          ),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(64, 44)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(2)),
+          ),
+        ),
+      ),
+    ),
     cardTheme: const CardThemeData(
       color: Palette.sheet,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: Palette.rule),
-        borderRadius: BorderRadius.all(Radius.circular(6)),
+        borderRadius: BorderRadius.all(Radius.circular(2)),
       ),
     ),
   );

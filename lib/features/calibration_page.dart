@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/calibration.dart' show Bin;
+
 import '../data/study_store.dart';
 import 'app.dart';
 import 'reliability_chart.dart';
@@ -26,15 +28,12 @@ class CalibrationPage extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: Palette.meta),
         ),
         const SizedBox(height: 20),
-        Text('Brier score', style: text.titleSmall),
-        SampleNote(brier.missing, what: 'Shown once it can be computed'),
-        if (brier.missing != null)
-          Text(
-            'Once it is built, this page shows how often you were right at each level of confidence, '
-            'so "90% sure" can be checked against your own answers.',
-            style: text.bodyMedium,
-          ),
+        SampleNote(
+          brier.missing ?? bins.missing,
+          what: 'Your Brier score and chart appear once your answers can be scored',
+        ),
         if (brier.value != null) ...[
+          Text('Brier score', style: text.titleSmall),
           Text(brier.value!.toStringAsFixed(3), style: text.displaySmall),
           Text(
             '0 is perfect. Always answering "50% sure" scores 0.25.',
@@ -43,7 +42,17 @@ class CalibrationPage extends StatelessWidget {
         ],
         const SizedBox(height: 24),
         Text('When you said…', style: text.titleSmall),
-        SampleNote(bins.missing, what: 'Shown once it can be computed'),
+        if (bins.missing != null) ...[
+          Text(
+            'An example, not your answers: someone who is right less often than they feel. '
+            'Across: how sure they said they were. Up: how often they were right. '
+            'Dots below the dashed line mean overconfidence.',
+            style: text.bodyMedium?.copyWith(color: Palette.meta),
+          ),
+          const SizedBox(height: 12),
+          const ReliabilityChart(bins: _example),
+          const SizedBox(height: 12),
+        ],
         if (bins.value.any((b) => b.count > 0)) ...[
           ReliabilityChart(bins: bins.value),
           const SizedBox(height: 12),
@@ -62,3 +71,12 @@ class CalibrationPage extends StatelessWidget {
     );
   }
 }
+
+/// Illustration only: fixed numbers drawn to show the chart's shape, never computed from attempts.
+const _example = [
+  Bin(lower: 0.5, upper: 0.6, count: 6, meanConfidence: 0.55, accuracy: 0.5),
+  Bin(lower: 0.6, upper: 0.7, count: 9, meanConfidence: 0.65, accuracy: 0.56),
+  Bin(lower: 0.7, upper: 0.8, count: 12, meanConfidence: 0.75, accuracy: 0.58),
+  Bin(lower: 0.8, upper: 0.9, count: 10, meanConfidence: 0.85, accuracy: 0.7),
+  Bin(lower: 0.9, upper: 1.0, count: 8, meanConfidence: 0.95, accuracy: 0.75),
+];
