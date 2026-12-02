@@ -199,6 +199,7 @@ class _Edges extends CustomPainter {
             ..cubicTo(mid, from.dy, mid, to.dy, to.dx, to.dy),
           line,
         );
+        _arrow(canvas, to, const Offset(1, 0), line);
       } else {
         // Skipping columns: from the right edge's lower corner, arcing below every row, up into the target's
         // bottom, so it never passes behind a node (including others in the source's own column).
@@ -211,8 +212,23 @@ class _Edges extends CustomPainter {
             ..cubicTo(from.dx + 24, below, to.dx, below, to.dx, to.dy),
           line,
         );
+        _arrow(canvas, to, const Offset(0, -1), line);
       }
     }
+  }
+
+  /// A small filled arrowhead at [tip], pointing along [dir] (a unit vector): prerequisite → dependent.
+  void _arrow(Canvas canvas, Offset tip, Offset dir, Paint line) {
+    final back = tip - dir * 9;
+    final side = Offset(-dir.dy, dir.dx) * 5;
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(back.dx + side.dx, back.dy + side.dy)
+        ..lineTo(back.dx - side.dx, back.dy - side.dy)
+        ..close(),
+      Paint()..color = line.color,
+    );
   }
 
   @override

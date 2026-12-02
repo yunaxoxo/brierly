@@ -28,6 +28,12 @@ class CalibrationPage extends StatelessWidget {
         const SizedBox(height: 20),
         Text('Brier score', style: text.titleSmall),
         SampleNote(brier.missing, what: 'Shown once it can be computed'),
+        if (brier.missing != null)
+          Text(
+            'Once it is built, this page shows how often you were right at each level of confidence, '
+            'so "90% sure" can be checked against your own answers.',
+            style: text.bodyMedium,
+          ),
         if (brier.value != null) ...[
           Text(brier.value!.toStringAsFixed(3), style: text.displaySmall),
           Text(

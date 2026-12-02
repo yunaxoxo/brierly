@@ -20,8 +20,13 @@ abstract final class Palette {
 Color masteryColor(double p) =>
     Color.lerp(Palette.unknown, Palette.known, p.clamp(0, 1))!;
 
-/// Text on a mastery fill: ink on light fills, paper on dark ones.
-Color onMastery(double p) => p > 0.5 ? Palette.paper : Palette.ink;
+/// Text on a mastery fill: whichever of ink or paper contrasts more with that exact fill.
+Color onMastery(double p) {
+  final fill = masteryColor(p).computeLuminance();
+  final onInk = (fill + 0.05) / (Palette.ink.computeLuminance() + 0.05);
+  final onPaper = (Palette.paper.computeLuminance() + 0.05) / (fill + 0.05);
+  return onInk >= onPaper ? Palette.ink : Palette.paper;
+}
 
 ThemeData scryTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: Palette.known).copyWith(
