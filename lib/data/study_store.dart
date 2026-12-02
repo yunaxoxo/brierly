@@ -58,7 +58,11 @@ class StudyStore extends ChangeNotifier {
     return attempt(() => debt.knowledgeDebt(dag, m.value), () => sampleDebt);
   }
 
+  /// A concept the learner picked on the map; it overrides the scheduler until they answer once.
+  String? _chosen;
+
   Outcome<String?> get next {
+    if (_chosen != null) return Outcome(_chosen);
     final m = mastery;
     final d = knowledgeDebt;
     return attempt(
@@ -116,7 +120,13 @@ class StudyStore extends ChangeNotifier {
 
   // Actions ------------------------------------------------------------------
 
+  void practise(String conceptId) {
+    _chosen = conceptId;
+    notifyListeners();
+  }
+
   void answer(Item item, int choice, double confidence) {
+    _chosen = null;
     attempts.add(
       Attempt(
         itemId: item.id,

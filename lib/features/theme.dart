@@ -36,8 +36,20 @@ ThemeData scryTheme() {
     secondary: Palette.owed,
     outlineVariant: Palette.rule,
   );
+  final base = ThemeData(colorScheme: scheme).textTheme;
+  // Literata, a serif made for long reading, for headings: scry is about reading your own notes.
+  TextStyle? serif(TextStyle? s) =>
+      s?.copyWith(fontFamily: 'Literata', color: Palette.ink);
   return ThemeData(
     colorScheme: scheme,
+    textTheme: base.copyWith(
+      displaySmall: serif(base.displaySmall),
+      headlineMedium: serif(base.headlineMedium),
+      headlineSmall: serif(base.headlineSmall),
+      titleLarge: serif(base.titleLarge),
+      titleMedium: serif(base.titleMedium),
+      titleSmall: serif(base.titleSmall),
+    ),
     scaffoldBackgroundColor: Palette.paper,
     dividerColor: Palette.rule,
     navigationRailTheme: const NavigationRailThemeData(

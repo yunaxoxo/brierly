@@ -67,7 +67,7 @@ flutter run -d macos     # needs full Xcode; or -d ios / -d android
 | Screen | Shows |
 |---|---|
 | Notes | Your documents, cut into passages by heading, with their character offsets; import Markdown. |
-| Map | Concepts in columns by prerequisite depth, filled by how well you know them, with an amber bar for the debt beneath them. Tap one to see where its weakness comes from and to add prerequisites; accept or dismiss edges suggested by the order of your notes. |
+| Map | Concepts top to bottom by prerequisite depth, foundations first, filled by how well you know them, with an amber bar for the debt beneath them. The concept to practise next is named and ringed, with a button to practise it. Tap any one to see where its weakness comes from, practise it straight away, or add prerequisites; accept or dismiss edges suggested by the order of your notes. |
 | Practice | The next question, chosen where the debt is; how sure you are; on a miss, what to repair first and the passage from your notes. |
 | Calibration | Your Brier score and how often you were right at each level of confidence. |
 

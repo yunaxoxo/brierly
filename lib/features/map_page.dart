@@ -6,18 +6,20 @@ import 'app.dart';
 import 'sample_note.dart';
 import 'theme.dart';
 
-const _nodeW = 136.0;
+const _nodeW = 150.0;
 const _nodeH = 64.0;
-const _colGap = 40.0;
-const _arcRoom = 72.0; // below the last row, for edges that skip columns
-const _rowGap = 18.0;
+const _colGap = 24.0;
+const _rowGap = 44.0;
 
-/// The prerequisite map: one column per depth, prerequisites on the left, fill by mastery,
-/// an amber bar for knowledge debt. Tap a concept to see why it is weak and add prerequisites.
+/// The prerequisite map, read top to bottom: foundations first, each row one step deeper. Fill is mastery,
+/// the amber bar is knowledge debt. Tap a concept to see why it is weak, practise it, or add prerequisites.
 class MapPage extends StatelessWidget {
-  const MapPage({super.key, required this.store});
+  const MapPage({super.key, required this.store, required this.onPractise});
 
   final StudyStore store;
+
+  /// Switch to Practice; the store already holds the chosen concept.
+  final VoidCallback onPractise;
 
   @override
   Widget build(BuildContext context) {
@@ -26,69 +28,113 @@ class MapPage extends StatelessWidget {
     final debt = store.knowledgeDebt;
     final maxDebt = debt.value.values.fold<double>(0, (a, b) => a > b ? a : b);
 
-    final columns = <int, List<Concept>>{};
-    for (final c in store.dag.concepts) {
-      columns.putIfAbsent(depths.value[c.id] ?? 0, () => []).add(c);
-    }
-    final positions = <String, Offset>{};
-    for (final MapEntry(key: depth, value: concepts) in columns.entries) {
-      concepts.sort((a, b) => a.title.compareTo(b.title));
-      for (final (row, c) in concepts.indexed) {
-        positions[c.id] = Offset(
-          depth * (_nodeW + _colGap),
-          row * (_nodeH + _rowGap),
-        );
-      }
-    }
-    final width =
-        (columns.keys.fold(0, (a, b) => a > b ? a : b) + 1) *
-        (_nodeW + _colGap);
-    final height =
-        columns.values.fold(0, (a, b) => a > b.length ? a : b.length) *
-            (_nodeH + _rowGap) +
-        _arcRoom;
     final missing = depths.missing ?? mastery.missing ?? debt.missing;
 
     return PageFrame(
       title: 'Map',
       children: [
         SampleNote(missing, what: 'Sample layout and scores'),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _Edges(
-                      store.dag.edges.toList(),
-                      positions,
-                      height - _arcRoom,
+        if (store.next.value case final id?)
+          if (store.dag.concept(id) case final c?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(text: 'Start here: '),
+                        TextSpan(
+                          text: c.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(
+                          text:
+                              ', ${((mastery.value[id] ?? 0) * 100).round()}% known. ${_buildsOn(store, id)}',
+                        ),
+                      ],
                     ),
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                ),
-                for (final c in store.dag.concepts)
-                  Positioned(
-                    left: positions[c.id]!.dx,
-                    top: positions[c.id]!.dy,
-                    child: _Node(
-                      concept: c,
-                      mastery: mastery.value[c.id] ?? 0,
-                      debtShare: maxDebt == 0
-                          ? 0
-                          : (debt.value[c.id] ?? 0) / maxDebt,
-                      onTap: () => _details(context, c),
-                    ),
+                  FilledButton(
+                    onPressed: () {
+                      store.practise(id);
+                      onPractise();
+                    },
+                    child: const Text('Practise it'),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final rows = <int, List<Concept>>{};
+            for (final c in store.dag.concepts) {
+              rows.putIfAbsent(depths.value[c.id] ?? 0, () => []).add(c);
+            }
+            final widest = rows.values.fold(
+              1,
+              (a, b) => a > b.length ? a : b.length,
+            );
+            final width = [
+              box.maxWidth,
+              widest * (_nodeW + _colGap) - _colGap,
+            ].reduce((a, b) => a > b ? a : b);
+            final positions = <String, Offset>{};
+            for (final MapEntry(key: depth, value: concepts) in rows.entries) {
+              concepts.sort((a, b) => a.title.compareTo(b.title));
+              final rowWidth = concepts.length * (_nodeW + _colGap) - _colGap;
+              for (final (i, c) in concepts.indexed) {
+                positions[c.id] = Offset(
+                  (width - rowWidth) / 2 + i * (_nodeW + _colGap),
+                  depth * (_nodeH + _rowGap),
+                );
+              }
+            }
+            final deepest = rows.keys.fold(0, (a, b) => a > b ? a : b);
+            final height = (deepest + 1) * (_nodeH + _rowGap) - _rowGap;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _Edges(
+                          store.dag.edges.toList(),
+                          positions,
+                          width,
+                        ),
+                      ),
+                    ),
+                    for (final c in store.dag.concepts)
+                      Positioned(
+                        left: positions[c.id]!.dx,
+                        top: positions[c.id]!.dy,
+                        child: _Node(
+                          concept: c,
+                          isNext: c.id == store.next.value,
+                          mastery: mastery.value[c.id] ?? 0,
+                          debtShare: maxDebt == 0
+                              ? 0
+                              : (debt.value[c.id] ?? 0) / maxDebt,
+                          onTap: () => _details(context, c),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 16),
         Text(
-          'Fill: how well you know it. Amber bar: how much unlearned material sits underneath it.',
+          'Tap any concept to see where its weakness comes from. Foundations at the top; arrows point from a prerequisite to what builds on it. Fill: how well you know it. Amber bar: how much unlearned material sits underneath it.',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: Palette.meta),
         ),
@@ -102,7 +148,15 @@ class MapPage extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => _ConceptSheet(store: store, concept: c),
+      builder: (sheet) => _ConceptSheet(
+        store: store,
+        concept: c,
+        onPractise: () {
+          store.practise(c.id);
+          Navigator.pop(sheet);
+          onPractise();
+        },
+      ),
     );
   }
 }
@@ -110,12 +164,14 @@ class MapPage extends StatelessWidget {
 class _Node extends StatelessWidget {
   const _Node({
     required this.concept,
+    required this.isNext,
     required this.mastery,
     required this.debtShare,
     required this.onTap,
   });
 
   final Concept concept;
+  final bool isNext;
   final double mastery;
   final double debtShare;
   final VoidCallback onTap;
@@ -128,7 +184,12 @@ class _Node extends StatelessWidget {
       label: '${concept.title}, ${(mastery * 100).round()} percent known',
       child: Material(
         color: fill,
-        borderRadius: BorderRadius.circular(6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: isNext
+              ? const BorderSide(color: Palette.ink, width: 3)
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
           onTap: onTap,
@@ -169,51 +230,45 @@ class _Node extends StatelessWidget {
 }
 
 class _Edges extends CustomPainter {
-  _Edges(this.edges, this.positions, this.floor);
+  _Edges(this.edges, this.positions, this.width);
 
   final List<Edge> edges;
   final Map<String, Offset> positions;
-
-  /// The bottom of the lowest row: arcs run below it.
-  final double floor;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = Palette.meta.withValues(alpha: 0.5)
+      ..color = Palette.meta.withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke;
     for (final e in edges) {
       final a = positions[e.prerequisite];
       final b = positions[e.dependent];
       if (a == null || b == null) continue;
       line.strokeWidth = 1 + 2 * e.strength;
-      final span = ((b.dx - a.dx) / (_nodeW + _colGap)).round();
-      if (span <= 1) {
-        // Adjacent columns: right edge to left edge.
-        final from = a + const Offset(_nodeW, _nodeH / 2);
-        final to = b + const Offset(0, _nodeH / 2);
-        final mid = (from.dx + to.dx) / 2;
-        canvas.drawPath(
-          Path()
-            ..moveTo(from.dx, from.dy)
-            ..cubicTo(mid, from.dy, mid, to.dy, to.dx, to.dy),
-          line,
-        );
-        _arrow(canvas, to, const Offset(1, 0), line);
-      } else {
-        // Skipping columns: from the right edge's lower corner, arcing below every row, up into the target's
-        // bottom, so it never passes behind a node (including others in the source's own column).
-        final from = a + const Offset(_nodeW, _nodeH - 12);
-        final to = b + const Offset(_nodeW / 2, _nodeH);
-        final below = floor + 8.0 * span;
-        canvas.drawPath(
-          Path()
-            ..moveTo(from.dx, from.dy)
-            ..cubicTo(from.dx + 24, below, to.dx, below, to.dx, to.dy),
-          line,
-        );
-        _arrow(canvas, to, const Offset(0, -1), line);
-      }
+      final from = a + const Offset(_nodeW / 2, _nodeH);
+      final to = b + const Offset(_nodeW / 2, -2);
+      final span = ((b.dy - a.dy) / (_nodeH + _rowGap)).round();
+      // An edge that skips rows bows out to the side, so it never runs behind the nodes it passes.
+      // A cubic reaches 3/4 of its control offset: clear half a node plus a margin, more for longer skips.
+      final side = span <= 1
+          ? 0.0
+          : (span.isEven ? 1 : -1) * ((_nodeW / 2 + 16) / 0.75 + 12.0 * span);
+      final third = (to.dy - from.dy) / 3;
+      canvas.drawPath(
+        Path()
+          ..moveTo(from.dx, from.dy)
+          ..cubicTo(
+            from.dx + side,
+            from.dy + third,
+            to.dx + side,
+            to.dy - third,
+            to.dx,
+            to.dy,
+          ),
+        line,
+      );
+      _arrow(canvas, to, const Offset(0, 1), line);
     }
   }
 
@@ -233,14 +288,19 @@ class _Edges extends CustomPainter {
 
   @override
   bool shouldRepaint(_Edges old) =>
-      old.edges != edges || old.positions != positions || old.floor != floor;
+      old.edges != edges || old.positions != positions || old.width != width;
 }
 
 class _ConceptSheet extends StatefulWidget {
-  const _ConceptSheet({required this.store, required this.concept});
+  const _ConceptSheet({
+    required this.store,
+    required this.concept,
+    required this.onPractise,
+  });
 
   final StudyStore store;
   final Concept concept;
+  final VoidCallback onPractise;
 
   @override
   State<_ConceptSheet> createState() => _ConceptSheetState();
@@ -265,7 +325,15 @@ class _ConceptSheetState extends State<_ConceptSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(c.title, style: text.titleLarge),
+          Row(
+            children: [
+              Expanded(child: Text(c.title, style: text.titleLarge)),
+              FilledButton(
+                onPressed: widget.onPractise,
+                child: const Text('Practise this'),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           Text('Where the weakness comes from', style: text.titleSmall),
           const SizedBox(height: 4),
@@ -393,4 +461,16 @@ class _Suggestions extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Why a concept comes first: what rests on it. Prerequisites are repaired before what builds on them.
+String _buildsOn(StudyStore store, String id) {
+  final names = [
+    for (final e in store.dag.edges)
+      if (e.prerequisite == id)
+        store.dag.concept(e.dependent)?.title ?? e.dependent,
+  ];
+  return names.isEmpty
+      ? 'Ringed below.'
+      : '${names.length == 1 ? names.first : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}'} build${names.length == 1 ? 's' : ''} on it, so it comes first. Ringed below.';
 }

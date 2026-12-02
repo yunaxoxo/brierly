@@ -45,7 +45,10 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = [
       LibraryPage(store: widget.store),
-      MapPage(store: widget.store),
+      MapPage(
+        store: widget.store,
+        onPractise: () => setState(() => _index = 2),
+      ),
       PracticePage(store: widget.store),
       CalibrationPage(store: widget.store),
     ];

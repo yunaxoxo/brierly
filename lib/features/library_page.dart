@@ -113,7 +113,7 @@ class LibraryPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'characters ${p.start}–${p.end}',
+                        'Cards cite this passage by position: characters ${p.start}–${p.end}',
                         style: text.bodySmall?.copyWith(color: Palette.meta),
                       ),
                     ],

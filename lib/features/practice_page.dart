@@ -61,6 +61,7 @@ class _PracticePageState extends State<PracticePage> {
                   ? (_) => setState(() => _choice = i)
                   : null,
               showCheckmark: false,
+              padding: const EdgeInsets.symmetric(vertical: 14),
             ),
           ),
         const SizedBox(height: 12),
@@ -77,6 +78,22 @@ class _PracticePageState extends State<PracticePage> {
           onChanged: _last == null
               ? (v) => setState(() => _confidence = v)
               : null,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '50%: a guess',
+                style: text.bodySmall?.copyWith(color: Palette.meta),
+              ),
+              Text(
+                '100%: certain',
+                style: text.bodySmall?.copyWith(color: Palette.meta),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         if (_last == null)
