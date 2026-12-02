@@ -1,108 +1,87 @@
 # scry
 
-**Offline-First Adaptive Learning Platform, Prerequisite Knowledge Graph & Misconception Engine**
+**An offline study app that finds the prerequisite behind a mistake.**
 
-*Diagnose root gaps. Quantify Knowledge Debt. Adapt every intervention.*
+scry turns your own Markdown notes into a map of concepts and their prerequisites. Every answer you give updates
+how likely you are to know each concept (Bayesian Knowledge Tracing). When you miss a question, scry traces the gap
+back through the map: "this miss is 60% recursion itself and 24% stack frames underneath it". It then sends you to
+the weakest prerequisite you are ready for, with the passage from your notes that explains it. It also tracks
+whether your confidence means what it says.
 
-`scry` is a cross-platform learning application built with **Flutter** and **Dart** that shifts studying from passive flashcard repetition to **evidence-driven conceptual diagnosis**. Instead of treating missed questions as isolated failures, `scry` maps imported study materials into a **Prerequisite Directed Acyclic Graph (DAG)**, tracks unresolved foundational weaknesses as **Knowledge Debt**, and renders targeted, source-grounded interventions using Flutter's **Generative UI (`genui` / A2UI)** architecture.
+Built with Flutter and Dart, for macOS, iOS, Android and the web.
 
----
-
-## Core Architecture & Differentiators
-
-1. **Prerequisite Concept DAG & Knowledge Debt Model:**
-   Extracts core concepts and dependency edges (`prerequisite -> dependent`) from source documents. When assessment evidence shows repeated struggle on a downstream topic (e.g., *recursive backtracking*), `scry` traverses upstream dependencies to isolate foundational **Knowledge Debt** (e.g., *stack frames* or *base-case termination*) and prioritizes prerequisite remediation first.
-2. **Evidence-Backed Misconception Hypotheses:**
-   Captures structured error patterns, student reasoning traces, and confidence calibration alongside binary correctness—treating suspected misconceptions as weighted hypotheses updated as new assessment evidence arrives.
-3. **Bounded Generative UI Interventions (`genui` / A2UI):**
-   Rather than dumping walls of chat text, the AI tutor streams declarative UI payloads bound to a tightly scoped catalog of custom Flutter diagnostic widgets (interactive concept-gap drills, trace steppers, and source-comparison cards).
-4. **Source-Grounded Citation Provenance:**
-   Every generated prompt, diagnostic probe, and remediation card retains exact document and passage span references so learners can verify explanations directly against their original notes or textbooks.
-5. **Local-First Reactive SQLite Engine:**
-   Built on local SQLite persistence (`drift`) with reactive streams and an offline operation queue—delivering instant reads, full offline study sessions, and conflict-safe background sync when connectivity returns.
-
----
-
-## System Pipeline
-
-```text
-  [ Imported Notes / PDFs / Markdown ]
-                   │
-                   ▼
-  ┌─────────────────────────────────────────────────────┐
-  │        Document Parser & Concept Extractor          │
-  │  - Passage Chunking + Exact Source Span Indexing    │
-  │  - Prerequisite DAG Construction (Nodes & Edges)    │
-  └────────────────────────┬────────────────────────────┘
-                           │
-                           ▼
-  ┌─────────────────────────────────────────────────────┐
-  │       Local SQLite Store (Offline-First Drift)      │
-  │  - Concept Mastery States & Knowledge Debt Scores   │
-  │  - Misconception Hypotheses & Assessment Evidence   │
-  └────────────────────────┬────────────────────────────┘
-                           │
-                           ▼
-  ┌─────────────────────────────────────────────────────┐
-  │     Adaptive Intervention & GenUI Surface Layer     │
-  │  - Prerequisite Priority Scheduler                  │
-  │  - Catalog-Constrained A2UI Diagnostic Widgets      │
-  └─────────────────────────────────────────────────────┘
+```
+your Markdown notes ─▶ passages by heading (exact character offsets) ─▶ concepts you link into a map
+                                                                            │  prerequisite → dependent
+answer + "how sure?" ─▶ Bayesian Knowledge Tracing ─▶ P(known) per concept ─┤
+                                                                            ▼
+                    knowledge debt: own gap + prerequisites' debt, weighted and discounted
+                         │                                   │
+                         ▼                                   ▼
+          "why did I miss this?" (attribution)     what to practise next (ready prerequisites first)
+                                                                            │
+                         practice cards from a closed catalog, each citing a passage of your notes
 ```
 
----
+**Status.** The app shell, the four screens, the data model, the sample material and the tests are complete. The
+study logic is being written by hand as a learning project: the prerequisite map, knowledge tracing, knowledge debt,
+calibration, the passage splitter, the card parser, the scheduler, and persistence with the Drift ORM (the `drift`
+Dart package). Until each exists, the app shows bundled sample values, labelled "Sample", and names the missing piece.
+Calibration shows only your own numbers, never a sample.
 
-## Repository Structure
+| Part | State |
+|---|---|
+| Screens, navigation, sample material, data model, tests, CI | complete |
+| Prerequisite map: cycle check, order, depths (`lib/core/concept_dag.dart`) | in progress |
+| Bayesian Knowledge Tracing (`lib/core/bkt.dart`) | in progress |
+| Knowledge debt and attribution (`lib/core/debt.dart`) | in progress |
+| Calibration: Brier score, reliability (`lib/core/calibration.dart`) | in progress |
+| Passages by heading (`lib/core/passages.dart`) | in progress |
+| Practice-card catalog parser (`lib/core/intervention.dart`) | in progress |
+| Scheduler (`lib/core/scheduler.dart`) | in progress |
+| Suggested prerequisites from note order (`lib/core/suggest.dart`) | in progress |
+| Persistence with the Drift ORM (`lib/data/persistence.dart`) | planned |
 
-```text
-scry/
-├── lib/
-│   ├── core/               # Domain models, error types, and deterministic DAG algorithms
-│   ├── data/               # Drift SQLite schema, migrations, repositories, and sync queue
-│   ├── ai/                 # Concept extraction, misconception analyzer, and A2UI adapter
-│   ├── features/
-│   │   ├── library/        # Document ingestion and source-passage reader
-│   │   ├── graph/          # Interactive prerequisite DAG and Knowledge Debt visualizer
-│   │   ├── assessment/     # Diagnostic quizzes, reasoning capture, and GenUI surfaces
-│   │   └── analytics/      # Calibration, retention, and mastery progression views
-│   └── main.dart
-├── test/
-│   ├── core/               # Unit tests for DAG cycle checks and Knowledge Debt propagation
-│   ├── data/               # In-memory SQLite migration and offline queue tests
-│   └── widget/             # Widget and GenUI catalog schema validation tests
-└── pubspec.yaml
-```
+## The rules
 
----
+| Rule | What it means |
+|---|---|
+| Your map | You draw the prerequisite edges. scry suggests some from the order of your notes (a section usually builds on the one before it), and a model may propose more; every suggestion waits for you to accept or dismiss it. A loop is refused and named. |
+| Your material | Every practice card cites a passage of a document you imported, by exact character offsets. A card that does not is refused. |
+| Ready first | The next concept is the one with the most debt among those whose prerequisites you already mostly know. |
+| Honest numbers | Sample values are labelled; calibration is yours or empty. |
+| A closed catalog | A model may only ask for one of four cards (prerequisite comparison, worked-trace stepper, confidence probe, citation check), as validated JSON. Anything else is refused, and scry falls back to a card it builds itself, so it works with no network and no model. |
 
-## Local Development Setup
+## Quick start
 
-### Prerequisites
-* **Flutter SDK 3.24+** & **Dart 3.5+**
-* **SQLite3** (bundled via `sqlite3_flutter_libs` for mobile/desktop targets)
-
-### 1. Clone & Install Dependencies
 ```bash
-git clone [https://github.com/yourusername/scry.git](https://github.com/yourusername/scry.git)
-cd scry
 flutter pub get
+flutter test             # core tests skip themselves until their piece exists, and say which
+flutter analyze
+flutter run -d chrome    # in the browser, no Xcode needed
+flutter run -d macos     # needs full Xcode; or -d ios / -d android
 ```
 
-### 2. Generate Database & Serialization Code
-```bash
-dart run build_runner build --delete-conflicting-outputs
-```
+## Screens
 
-### 3. Run Tests & Launch App
-```bash
-# Run unit, database, and widget test suites
-flutter test
+| Screen | Shows |
+|---|---|
+| Notes | Your documents, cut into passages by heading, with their character offsets; import Markdown. |
+| Map | Concepts in columns by prerequisite depth, filled by how well you know them, with an amber bar for the debt beneath them. Tap one to see where its weakness comes from and to add prerequisites; accept or dismiss edges suggested by the order of your notes. |
+| Practice | The next question, chosen where the debt is; how sure you are; on a miss, what to repair first and the passage from your notes. |
+| Calibration | Your Brier score and how often you were right at each level of confidence. |
 
-# Launch on connected device or desktop target
-flutter run
-```
+On a phone the screens are tabs along the bottom; from 720 points wide they become a side rail.
 
----
+## Layout
+
+| Path | Holds |
+|---|---|
+| `lib/core/` | pure Dart, no Flutter: `model.dart`, `concept_dag.dart`, `bkt.dart`, `debt.dart`, `calibration.dart`, `passages.dart`, `intervention.dart`, `scheduler.dart`, `stub.dart` |
+| `lib/data/` | `study_store.dart` (state, derived values), `persistence.dart` (the Drift ORM layer to come) |
+| `lib/features/` | the four screens, theme, shell |
+| `lib/sample/sample.dart` | bundled material: two notes on recursion, six concepts, practice items, 40 attempts |
+| `test/core/`, `test/widget/` | core contract tests (skipped until built) and widget tests |
 
 ## Author & License
 
