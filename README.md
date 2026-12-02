@@ -68,10 +68,10 @@ flutter run -d macos     # needs full Xcode; or -d ios / -d android
 |---|---|
 | Notes | Your documents, cut into passages by heading, with their character offsets; import Markdown. |
 | Map | Concepts top to bottom by prerequisite depth, foundations first, filled by how well you know them, with an amber bar for the debt beneath them. The concept to practise next is named and ringed, with a button to practise it. Tap any one to see where its weakness comes from, practise it straight away, or add prerequisites; accept or dismiss edges suggested by the order of your notes. |
-| Practice | The next question, chosen where the debt is; how sure you are; on a miss, what to repair first and the passage from your notes. |
-| Calibration | Your Brier score and how often you were right at each level of confidence. |
+| Practice | The next question, chosen where the debt is; how sure you are; after answering, the right answer marked with a check and a wrong pick with a cross, what to repair first and the passage from your notes. Keys 1 to 4 choose and Enter answers. |
+| Calibration | Your Brier score and how often you were right at each level of confidence; until that is computed, a labelled example of the chart. |
 
-On a phone the screens are tabs along the bottom; from 720 points wide they become a side rail.
+On a phone the screens are tabs along the bottom; from 720 points wide they become divider tabs down the side of a ruled page.
 
 ## Layout
 
