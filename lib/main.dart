@@ -4,5 +4,5 @@ import 'data/study_store.dart';
 import 'features/app.dart';
 
 void main() {
-  runApp(ScryApp(store: StudyStore.sample()));
+  runApp(BrierlyApp(store: StudyStore.sample()));
 }

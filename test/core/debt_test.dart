@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/core/concept_dag.dart';
-import 'package:scry/core/debt.dart';
-import 'package:scry/sample/sample.dart';
+import 'package:brierly/core/concept_dag.dart';
+import 'package:brierly/core/debt.dart';
+import 'package:brierly/sample/sample.dart';
 
 import '../stub.dart';
 

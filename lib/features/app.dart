@@ -7,16 +7,16 @@ import 'map_page.dart';
 import 'practice_page.dart';
 import 'theme.dart';
 
-class ScryApp extends StatelessWidget {
-  const ScryApp({super.key, required this.store});
+class BrierlyApp extends StatelessWidget {
+  const BrierlyApp({super.key, required this.store});
 
   final StudyStore store;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'scry',
-      theme: scryTheme(),
+      title: 'brierly',
+      theme: brierlyTheme(),
       home: Shell(store: store),
     );
   }
@@ -168,7 +168,7 @@ class _Tabs extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 12, 24),
             child: Text(
-              'scry',
+              'brierly',
               style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),

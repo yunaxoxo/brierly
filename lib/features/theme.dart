@@ -1,4 +1,4 @@
-/// scry's look: a study notebook. Ruled paper with a margin line, index cards, divider tabs; ink, one blue for
+/// brierly's look: a study notebook. Ruled paper with a margin line, index cards, divider tabs; ink, one blue for
 /// what is known and one amber for what is owed.
 library;
 
@@ -61,7 +61,7 @@ Color onMastery(double p) {
   return onInk >= onPaper ? Palette.ink : Palette.paper;
 }
 
-ThemeData scryTheme() {
+ThemeData brierlyTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: Palette.known).copyWith(
     surface: Palette.paper,
     onSurface: Palette.ink,
@@ -69,7 +69,7 @@ ThemeData scryTheme() {
     secondary: Palette.owed,
     outlineVariant: Palette.rule,
   );
-  // Literata, a serif made for long reading, throughout: scry is about reading your own notes.
+  // Literata, a serif made for long reading, throughout: brierly is about reading your own notes.
   final base = ThemeData(colorScheme: scheme).textTheme.apply(
     fontFamily: 'Literata',
     bodyColor: Palette.ink,

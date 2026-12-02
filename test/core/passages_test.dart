@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/core/model.dart';
-import 'package:scry/core/passages.dart';
-import 'package:scry/sample/sample.dart';
+import 'package:brierly/core/model.dart';
+import 'package:brierly/core/passages.dart';
+import 'package:brierly/sample/sample.dart';
 
 import '../stub.dart';
 

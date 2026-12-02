@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/core/calibration.dart';
-import 'package:scry/core/model.dart';
+import 'package:brierly/core/calibration.dart';
+import 'package:brierly/core/model.dart';
 
 import '../stub.dart';
 

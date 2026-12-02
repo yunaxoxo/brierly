@@ -1,4 +1,4 @@
-package dev.scry.scry
+package dev.brierly.brierly
 
 import io.flutter.embedding.android.FlutterActivity
 

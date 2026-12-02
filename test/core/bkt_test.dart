@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/core/bkt.dart';
+import 'package:brierly/core/bkt.dart';
 
 import '../stub.dart';
 

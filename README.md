@@ -1,9 +1,9 @@
-# scry
+# brierly
 
 **An offline study app that finds the prerequisite behind a mistake.**
 
-scry turns your own Markdown notes into a map of concepts and their prerequisites. Every answer you give updates
-how likely you are to know each concept (Bayesian Knowledge Tracing). When you miss a question, scry traces the gap
+brierly turns your own Markdown notes into a map of concepts and their prerequisites. Every answer you give updates
+how likely you are to know each concept (Bayesian Knowledge Tracing). When you miss a question, brierly traces the gap
 back through the map: "this miss is 60% recursion itself and 24% stack frames underneath it". It then sends you to
 the weakest prerequisite you are ready for, with the passage from your notes that explains it. It also tracks
 whether your confidence means what it says.
@@ -46,11 +46,11 @@ Calibration shows only your own numbers, never a sample.
 
 | Rule | What it means |
 |---|---|
-| Your map | You draw the prerequisite edges. scry suggests some from the order of your notes (a section usually builds on the one before it), and a model may propose more; every suggestion waits for you to accept or dismiss it. A loop is refused and named. |
+| Your map | You draw the prerequisite edges. brierly suggests some from the order of your notes (a section usually builds on the one before it), and a model may propose more; every suggestion waits for you to accept or dismiss it. A loop is refused and named. |
 | Your material | Every practice card cites a passage of a document you imported, by exact character offsets. A card that does not is refused. |
 | Ready first | The next concept is the one with the most debt among those whose prerequisites you already mostly know. |
 | Honest numbers | Sample values are labelled; calibration is yours or empty. |
-| A closed catalog | A model may only ask for one of four cards (prerequisite comparison, worked-trace stepper, confidence probe, citation check), as validated JSON. Anything else is refused, and scry falls back to a card it builds itself, so it works with no network and no model. |
+| A closed catalog | A model may only ask for one of four cards (prerequisite comparison, worked-trace stepper, confidence probe, citation check), as validated JSON. Anything else is refused, and brierly falls back to a card it builds itself, so it works with no network and no model. |
 
 ## Quick start
 

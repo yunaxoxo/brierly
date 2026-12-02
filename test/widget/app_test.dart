@@ -1,8 +1,8 @@
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/data/study_store.dart';
-import 'package:scry/features/app.dart';
+import 'package:brierly/data/study_store.dart';
+import 'package:brierly/features/app.dart';
 
 void main() {
   testWidgets('every page opens on the sample and says what is sample', (
@@ -11,7 +11,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ScryApp(store: StudyStore.sample()));
+    await tester.pumpWidget(BrierlyApp(store: StudyStore.sample()));
 
     expect(find.text('Notes'), findsWidgets);
     expect(find.text('Calls and the stack'), findsOneWidget);
@@ -34,7 +34,7 @@ void main() {
     tester,
   ) async {
     final store = StudyStore.sample();
-    await tester.pumpWidget(ScryApp(store: store));
+    await tester.pumpWidget(BrierlyApp(store: store));
     await tester.tap(find.text('Practice').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('The oldest'));

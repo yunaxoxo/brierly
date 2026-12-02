@@ -1,4 +1,4 @@
-/// The data scry is made of. Finished: plain immutable values, no Flutter.
+/// The data brierly is made of. Finished: plain immutable values, no Flutter.
 library;
 
 /// A slice of an imported Markdown document, with exact character offsets.

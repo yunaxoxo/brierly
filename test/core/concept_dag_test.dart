@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/core/concept_dag.dart';
-import 'package:scry/core/model.dart';
+import 'package:brierly/core/concept_dag.dart';
+import 'package:brierly/core/model.dart';
 
 import '../stub.dart';
 

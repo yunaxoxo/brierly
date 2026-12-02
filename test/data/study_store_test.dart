@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scry/data/study_store.dart';
+import 'package:brierly/data/study_store.dart';
 
 void main() {
   test('a concept picked on the map is practised next, once', () {
