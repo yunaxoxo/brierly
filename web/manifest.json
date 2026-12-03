@@ -3,12 +3,17 @@
     "short_name": "brierly",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F7F5F0",
-    "theme_color": "#2B4C7E",
+    "background_color": "#F5F2EA",
+    "theme_color": "#F5F2EA",
     "description": "An offline study app that finds the prerequisite behind a mistake.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        },
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",

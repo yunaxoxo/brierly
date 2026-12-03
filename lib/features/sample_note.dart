@@ -14,13 +14,13 @@ class SampleNote extends StatelessWidget {
     if (missing == null) return const SizedBox.shrink();
     // The stub's name stays one hover away: the reader gets plain words, the author the exact piece.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: Space.s4),
       child: Tooltip(
         message: 'Not built yet: $missing',
         child: Text(
           what,
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Palette.meta, fontStyle: FontStyle.italic),
+              ?.copyWith(color: Palette.text3),
         ),
       ),
     );

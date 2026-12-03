@@ -40,7 +40,7 @@ class _Painter extends CustomPainter {
     Offset at(double x, double y) =>
         Offset(pad + (x - 0.5) / 0.5 * w, 8 + (1 - y) * h);
 
-    final rule = Paint()..color = Palette.rule;
+    final rule = Paint()..color = Palette.line;
     for (final v in [0.0, 0.5, 1.0]) {
       canvas.drawLine(at(0.5, v), at(1, v), rule);
       _label(canvas, '${(v * 100).round()}%', at(0.5, v) - const Offset(30, 7));
@@ -49,7 +49,7 @@ class _Painter extends CustomPainter {
       _label(canvas, '${(v * 100).round()}%', at(v, 0) + const Offset(-10, 6));
     }
     final diagonal = Paint()
-      ..color = Palette.meta
+      ..color = Palette.text2
       ..strokeWidth = 1;
     for (var t = 0.5; t < 1; t += 0.02) {
       canvas.drawLine(at(t, t), at(t + 0.01, t + 0.01), diagonal);
@@ -77,7 +77,7 @@ class _Painter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(fontSize: 11, color: Palette.meta),
+        style: const TextStyle(fontSize: 12, color: Palette.text2),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

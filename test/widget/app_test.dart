@@ -39,6 +39,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('The oldest'));
     await tester.pump();
+    await tester.ensureVisible(find.text('Answer'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Answer'));
     await tester.pumpAndSettle();
     expect(store.attempts.length, 41);

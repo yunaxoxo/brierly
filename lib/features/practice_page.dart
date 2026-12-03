@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/model.dart';
@@ -89,22 +90,22 @@ class _PracticePageState extends State<PracticePage> {
             SampleNote(next.missing, what: 'Question picked by a sample rule'),
             Text(
               concept.title,
-              style: text.labelLarge?.copyWith(color: Palette.meta),
+              style: text.labelLarge?.copyWith(color: Palette.text2),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.s1),
             Text(item.prompt, style: text.titleLarge),
             // Keys are for keyboards: the hint shows only where the layout is wide.
             if (MediaQuery.sizeOf(context).width >= 720) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.s1),
               Text(
                 'Keys: 1 to 4 choose, Enter answers.',
-                style: text.bodySmall?.copyWith(color: Palette.meta),
+                style: text.bodySmall?.copyWith(color: Palette.text2),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.s4),
             for (final (i, choice) in item.choices.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: Space.s2),
                 child: _Option(
                   label: choice,
                   chosen: _choice == i,
@@ -120,7 +121,7 @@ class _PracticePageState extends State<PracticePage> {
                       : null,
                 ),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.s3),
             Text(
               'How sure are you? ${(_confidence * 100).round()}%',
               style: text.bodyMedium,
@@ -136,22 +137,22 @@ class _PracticePageState extends State<PracticePage> {
                   : null,
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: Space.s6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     '50%: a guess',
-                    style: text.bodySmall?.copyWith(color: Palette.meta),
+                    style: text.bodySmall?.copyWith(color: Palette.text2),
                   ),
                   Text(
                     '100%: certain',
-                    style: text.bodySmall?.copyWith(color: Palette.meta),
+                    style: text.bodySmall?.copyWith(color: Palette.text2),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.s2),
             if (_last == null)
               Align(
                 alignment: Alignment.centerLeft,
@@ -206,7 +207,7 @@ class _Feedback extends StatelessWidget {
             color: attempt.correct ? Palette.right : Palette.owed,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.s3),
         if (why != null) ...[
           Text('What to repair first', style: text.titleSmall),
           SampleNote(why.missing),
@@ -214,12 +215,12 @@ class _Feedback extends StatelessWidget {
             Text(
               '${store.dag.concept(a.conceptId)?.title}: ${(a.share * 100).round()}% of the gap',
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
         ],
         if (passage != null)
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(Space.s4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -227,13 +228,13 @@ class _Feedback extends StatelessWidget {
                     'From your notes · ${passage.headings.join(' › ')}',
                     style: text.labelLarge,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: Space.s2),
                   Text(passage.text.split('\n').skip(1).join(' ').trim()),
                 ],
               ),
             ),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.s3),
         OutlinedButton(onPressed: onNext, child: const Text('Next question')),
       ],
     );
@@ -260,46 +261,48 @@ class _Option extends StatelessWidget {
     final colour = switch (verdict) {
       true => Palette.right,
       false => Palette.owed,
-      null => chosen ? Palette.ink : Palette.rule,
+      null => chosen ? Palette.accent : Palette.line2,
     };
     final icon = switch (verdict) {
-      true => Icons.check,
-      false => Icons.close,
-      null =>
-        chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+      true => LucideIcons300.check,
+      false => LucideIcons300.x,
+      null => chosen ? LucideIcons300.circleDot : LucideIcons300.circle,
     };
     return Semantics(
       selected: chosen,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: Palette.sheet,
+        color: Palette.surface,
         shape: RoundedRectangleBorder(
           side: BorderSide(
             color: colour,
             width: chosen || verdict != null ? 2 : 1,
           ),
-          borderRadius: const BorderRadius.all(Radius.circular(2)),
+          borderRadius: Radii.control,
         ),
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.s4,
+                vertical: Space.s3,
+              ),
               child: Row(
                 children: [
                   Icon(
                     icon,
-                    size: 20,
-                    color: verdict == null && !chosen ? Palette.meta : colour,
+                    size: IconSize.regular,
+                    color: verdict == null && !chosen ? Palette.text2 : colour,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Space.s3),
                   Expanded(
                     child: Text(
                       label,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: chosen || verdict == true
-                            ? FontWeight.w600
+                            ? FontWeight.w700
                             : FontWeight.w400,
                       ),
                     ),

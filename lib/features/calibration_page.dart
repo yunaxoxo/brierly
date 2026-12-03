@@ -25,9 +25,9 @@ class CalibrationPage extends StatelessWidget {
       children: [
         Text(
           '${store.attempts.length} answers, $right right',
-          style: text.bodyMedium?.copyWith(color: Palette.meta),
+          style: text.bodyMedium?.copyWith(color: Palette.text2),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: Space.s5),
         SampleNote(
           brier.missing ?? bins.missing,
           what: 'Your Brier score and chart appear once your answers can be scored',
@@ -37,32 +37,32 @@ class CalibrationPage extends StatelessWidget {
           Text(brier.value!.toStringAsFixed(3), style: text.displaySmall),
           Text(
             '0 is perfect. Always answering "50% sure" scores 0.25.',
-            style: text.bodySmall?.copyWith(color: Palette.meta),
+            style: text.bodySmall?.copyWith(color: Palette.text2),
           ),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: Space.s6),
         Text('When you said…', style: text.titleSmall),
         if (bins.missing != null) ...[
           Text(
             'An example, not your answers: someone who is right less often than they feel. '
             'Across: how sure they said they were. Up: how often they were right. '
             'Dots below the dashed line mean overconfidence.',
-            style: text.bodyMedium?.copyWith(color: Palette.meta),
+            style: text.bodyMedium?.copyWith(color: Palette.text2),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
           const ReliabilityChart(bins: _example),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
         ],
         if (bins.value.any((b) => b.count > 0)) ...[
           ReliabilityChart(bins: bins.value),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
           if (calibrationCallout(bins.value) case final callout?)
             Text(callout, style: text.bodyMedium),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
         ],
         for (final b in bins.value.where((b) => b.count > 0))
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: Space.s1),
             child: Text(
               '${(b.lower * 100).round()}–${(b.upper * 100).round()}% sure: right ${(b.accuracy * 100).round()}% of ${b.count} times',
             ),

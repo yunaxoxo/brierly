@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/study_store.dart';
@@ -26,7 +27,7 @@ class LibraryPage extends StatelessWidget {
                 controller: title,
                 decoration: const InputDecoration(labelText: 'Title'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.s3),
               TextField(
                 controller: text,
                 minLines: 8,
@@ -69,18 +70,18 @@ class LibraryPage extends StatelessWidget {
       title: 'Notes',
       action: OutlinedButton.icon(
         onPressed: () => _import(context),
-        icon: const Icon(Icons.add, size: 18),
+        icon: const Icon(LucideIcons300.plus, size: IconSize.small),
         label: const Text('Import'),
       ),
       children: [
         Text(
           '${store.documents.length} documents, ${store.passages.length} passages',
-          style: text.bodyMedium?.copyWith(color: Palette.meta),
+          style: text.bodyMedium?.copyWith(color: Palette.text2),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.s4),
         for (final doc in store.documents) ...[
           Text(doc.title, style: text.titleMedium),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.s2),
           // A title with no text under it is not worth a card.
           for (final p in store.passages.where(
             (p) =>
@@ -88,10 +89,10 @@ class LibraryPage extends StatelessWidget {
                 p.text.split('\n').skip(1).join().trim().isNotEmpty,
           ))
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: Space.s3),
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(Space.s4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -104,24 +105,24 @@ class LibraryPage extends StatelessWidget {
                             .ifEmpty('Introduction'),
                         style: text.labelLarge,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Space.s1),
                       Text(
                         p.text.split('\n').skip(1).join(' ').trim(),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodyMedium,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Space.s1),
                       Text(
                         'Cards cite this passage by position: characters ${p.start}–${p.end}',
-                        style: text.bodySmall?.copyWith(color: Palette.meta),
+                        style: text.bodySmall?.copyWith(color: Palette.text2),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
         ],
       ],
     );

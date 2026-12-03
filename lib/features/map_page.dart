@@ -39,7 +39,7 @@ class MapPage extends StatelessWidget {
         if (store.next.value case final id?)
           if (store.dag.concept(id) case final c?)
             Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: Space.s4),
               child: Wrap(
                 spacing: 16,
                 runSpacing: 8,
@@ -51,7 +51,7 @@ class MapPage extends StatelessWidget {
                         const TextSpan(text: 'Start here: '),
                         TextSpan(
                           text: c.title,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
                           text:
@@ -134,11 +134,11 @@ class MapPage extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.s4),
         Text(
           'Tap any concept to see where its weakness comes from. Foundations at the top; arrows point from a prerequisite to what builds on it. Fill: how well you know it. Amber bar: how much unlearned material sits underneath it.',
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Palette.meta),
+              ?.copyWith(color: Palette.text2),
         ),
         _Suggestions(store: store),
       ],
@@ -187,19 +187,24 @@ class _Node extends StatelessWidget {
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.control,
           side: isNext
-              ? const BorderSide(color: Palette.ink, width: 3)
+              ? const BorderSide(color: Palette.text, width: 3)
               : BorderSide.none,
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.control,
           onTap: onTap,
           child: SizedBox(
             width: _nodeW,
             height: _nodeH,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+              padding: const EdgeInsets.fromLTRB(
+                Space.s3,
+                Space.s2,
+                Space.s3,
+                Space.s2,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -209,7 +214,7 @@ class _Node extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: onMastery(mastery),
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
@@ -241,7 +246,7 @@ class _Edges extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = Palette.meta.withValues(alpha: 0.55)
+      ..color = Palette.text2.withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke;
     final lanes = <int, int>{
       -1: 0,
@@ -360,7 +365,7 @@ class _ConceptSheetState extends State<_ConceptSheet> {
       (o) => o.id != c.id && prereqs.every((e) => e.prerequisite != o.id),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      padding: const EdgeInsets.fromLTRB(Space.s6, 0, Space.s6, Space.s8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,15 +379,15 @@ class _ConceptSheetState extends State<_ConceptSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s3),
           Text('Where the weakness comes from', style: text.titleSmall),
-          const SizedBox(height: 4),
+          const SizedBox(height: Space.s1),
           SampleNote(why.missing),
           if (why.value.isEmpty)
             Text('Nothing owed here yet.', style: text.bodyMedium),
           for (final a in why.value)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(vertical: Space.s1),
               child: Row(
                 children: [
                   SizedBox(
@@ -395,7 +400,7 @@ class _ConceptSheetState extends State<_ConceptSheet> {
                     child: LinearProgressIndicator(
                       value: a.share,
                       color: Palette.owed,
-                      backgroundColor: Palette.rule,
+                      backgroundColor: Palette.line,
                       minHeight: 6,
                     ),
                   ),
@@ -409,14 +414,14 @@ class _ConceptSheetState extends State<_ConceptSheet> {
                 ],
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Space.s4),
           Text('Prerequisites', style: text.titleSmall),
           for (final e in prereqs)
             Text(
               '${store.dag.concept(e.prerequisite)?.title} (strength ${e.strength})',
             ),
           if (prereqs.isEmpty) const Text('None.'),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.s2),
           PopupMenuButton<String>(
             tooltip: 'Add a prerequisite',
             onSelected: (id) {
@@ -430,12 +435,12 @@ class _ConceptSheetState extends State<_ConceptSheet> {
                 PopupMenuItem(value: o.id, child: Text(o.title)),
             ],
             child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: Space.s3),
               child: Text(
                 'Add a prerequisite…',
                 style: TextStyle(
                   color: Palette.known,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -465,15 +470,15 @@ class _Suggestions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: Space.s6),
         Text('Suggested from the order of your notes', style: text.titleSmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: Space.s1),
         SampleNote(s.missing, what: 'No suggestions yet'),
         if (s.missing == null && s.value.isEmpty)
           Text('Nothing new to suggest.', style: text.bodyMedium),
         for (final e in s.value)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: Space.s1),
             child: Row(
               children: [
                 Expanded(
